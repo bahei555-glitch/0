@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الحجز - صالون لمسة إبداعية</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+body { margin:0; font-family:'Cairo',sans-serif; background:#111; color:#fff; }
+.top-logo { display:flex; align-items:center; justify-content:center; gap:10px; padding:15px 0; background:#222; position:sticky; top:0; z-index:1000; box-shadow:0 2px 5px rgba(0,0,0,0.3);}
+.top-logo.shrink { padding:5px 0; }
+.top-logo .logo-img { height:60px; width:60px; border-radius:50%; object-fit:cover; transition:all 0.3s ease; box-shadow:0 4px 8px rgba(0,0,0,0.4); border:2px solid #ffcc00;}
+.top-logo.shrink .logo-img { height:40px; width:40px; }
+.top-logo .logo-text { font-size:2rem; font-weight:bold; color:#fff; transition: font-size 0.3s ease;}
+.top-logo.shrink .logo-text { font-size:1.5rem;}
+.navbar { display:flex; align-items:center; justify-content:space-between; padding:10px 20px; background:#222; position:relative; }
+.nav-links { display:flex; gap:20px; list-style:none;}
+.nav-links a { color:#fff; text-decoration:none; font-size:1rem; }
+.menu-toggle { display:none; background:none; border:none; font-size:1.5rem; color:#fff; cursor:pointer; }
+@media (max-width:768px){ .nav-links { display:none; flex-direction:column; background:#222; position:absolute; top:70px; right:0; width:200px; padding:10px; border-radius:5px; z-index:999;}
+.nav-links.show { display:flex;}
+.menu-toggle { display:block; } }
+
+.booking-form { max-width:600px; margin:40px auto; background:#222; padding:25px; border-radius:12px; box-shadow:0 0 15px rgba(255,204,0,0.2);}
+.booking-form h2 { text-align:center; color:gold; margin-bottom:20px; }
+.booking-form .form-inner { display:flex; flex-direction:column; gap:15px; padding:0 10px; box-sizing:border-box; }
+.booking-form label { text-align:right; color:gold;}
+.booking-form input { width:100%; padding:10px; background:#111; border:1px solid #444; border-radius:6px; color:#fff; box-sizing:border-box;}
+
+.barbers { display:flex; justify-content:center; gap:15px; flex-wrap:wrap;}
+.barber-card { text-align:center; cursor:pointer; transition:transform 0.3s ease, box-shadow 0.3s ease;}
+.barber-card img { width:80px; height:80px; border-radius:50%; border:2px solid #444; object-fit:cover; transition:all 0.3s ease;}
+.barber-card.selected img { border-color:gold; box-shadow:0 0 15px gold;}
+.barber-card p { margin-top:5px; color:#fff;}
+
+#availability-msg { color:red; font-weight:bold; display:none; margin:0; padding:5px 0; }
+
+.timeslots { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; }
+.slot { padding:10px 12px; border-radius:8px; cursor:pointer; background:#333; color:#fff; transition:0.3s; border:1px solid #444;}
+.slot.available { background:#228B22; }
+.slot.booked { background:#990000; cursor:not-allowed; }
+.slot.selected { box-shadow:0 0 15px gold; border-color:gold; }
+
+.booking-form .form-inner button { width:100%; margin-top:20px; padding:15px; background:gold; border:none; border-radius:8px; color:#111; font-weight:bold; cursor:pointer; transition:0.3s; display:block;}
+.booking-form .form-inner button:hover { transform:translateY(-2px); box-shadow:0 0 20px rgba(255,204,0,0.7); }
+
+footer { text-align:center; padding:20px; background:#222; margin-top:40px;}
+</style>
+</head>
+<body>
+
+<div class="top-logo">
+    <img src="logo.jpg" alt="Logo" class="logo-img">
+    <span class="logo-text">صالون لمسة إبداعية</span>
+</div>
+
+<header class="navbar">
+    <ul class="nav-links">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="prices.html">الأسعار</a></li>
+        <li><a href="booking.html">الحجز</a></li>
+        <li><a href="team.html">الفريق</a></li>
+        <li><a href="contact.html">اتصل بنا</a></li>
+    </ul>
+    <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+</header>
+
+<div class="booking-form">
+    <h2>احجز موعدك الآن</h2>
+    <div class="form-inner">
+        <label>اسمك:</label>
+        <input type="text" id="name" placeholder="اكتب اسمك">
+
+        <label>رقم الجوال:</label>
+        <input type="text" id="phone" placeholder="05xxxxxxxx">
+
+        <label>اختر الحلاق:</label>
+        <div class="barbers">
+            <div class="barber-card" data-name="السيد"><img src="e.jpg" alt="السيد"><p>السيد</p></div>
+            <div class="barber-card" data-name="محمد"><img src="m.jpg" alt="محمد"><p>محمد</p></div>
+            <div class="barber-card" data-name="عبدالله"><img src="a.jpg" alt="عبدالله"><p>عبدالله</p></div>
+            <div class="barber-card" data-name="سمير"><img src="s.jpg" alt="سمير"><p>سمير</p></div>
+        </div>
+
+        <label>اختر الموعد:</label>
+        <div class="timeslots" id="timeslots"></div>
+        <p id="availability-msg">هذا الوقت محجوز، يرجى اختيار وقت آخر</p>
+
+        <button onclick="sendBooking()">إرسال الحجز للحلاق</button>
+    </div>
+</div>
+
+<footer>جميع الحقوق محفوظة © صالون لمسة إبداعية</footer>
+
+<script>
+const topLogo=document.querySelector('.top-logo');
+window.addEventListener('scroll',()=>{topLogo.classList.toggle('shrink',window.scrollY>50);});
+
+const menuToggle=document.querySelector('.menu-toggle');
+const navLinks=document.querySelector('.nav-links');
+menuToggle.addEventListener('click',()=>navLinks.classList.toggle('show'));
+
+let selectedBarber="";
+let selectedTime="";
+
+document.querySelectorAll('.barber-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+        document.querySelectorAll('.barber-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedBarber=card.dataset.name;
+        selectedTime="";
+        highlightTimeSlots();
+        document.getElementById("availability-msg").style.display="none";
+    });
+});
+
+const bookedAppointments = {
+    "السيد": [],
+    "محمد": [],
+    "عبدالله": [],
+    "سمير": []
+};
+
+function generateTimeSlots(){
+    const slots = [];
+    for(let h=9; h<18; h++){
+        slots.push(`${h.toString().padStart(2,'0')}:00`);
+        slots.push(`${h.toString().padStart(2,'0')}:30`);
+    }
+    return slots;
+}
+
+function highlightTimeSlots(){
+    const container = document.getElementById("timeslots");
+    container.innerHTML="";
+    if(!selectedBarber) return;
+    const slots = generateTimeSlots();
+    slots.forEach(time=>{
+        const slotDiv=document.createElement("div");
+        slotDiv.textContent=time;
+        slotDiv.classList.add("slot");
+        const isBooked = bookedAppointments[selectedBarber].some(d=>{
+            return d.getHours()===parseInt(time.split(":")[0]) && d.getMinutes()===parseInt(time.split(":")[1]);
+        });
+        if(isBooked){
+            slotDiv.classList.add("booked");
+        } else {
+            slotDiv.classList.add("available");
+            slotDiv.addEventListener("click",()=>{
+                document.querySelectorAll('.slot').forEach(s=>s.classList.remove("selected"));
+                slotDiv.classList.add("selected");
+                selectedTime=time;
+                document.getElementById("availability-msg").style.display="none";
+            });
+        }
+        container.appendChild(slotDiv);
+    });
+}
+
+function sendBooking(){
+    const name=document.getElementById("name").value.trim();
+    const phone=document.getElementById("phone").value.trim();
+
+    if(!name || !phone || !selectedBarber || !selectedTime){
+        alert("يرجى تعبئة جميع الحقول واختيار الحلاق والموعد");
+        return;
+    }
+
+    const phoneRegex=/^05\d{8}$/;
+    if(!phoneRegex.test(phone)){
+        alert("يرجى إدخال رقم جوال صحيح يبدأ بـ 05 ويتكون من 10 أرقام");
+        return;
+    }
+
+    const confirmSend=confirm("سيتم إرسال الحجز للحلاق عبر واتساب. هل تريد المتابعة؟");
+    if(!confirmSend) return;
+
+    const [hour,min]=selectedTime.split(":").map(Number);
+    const dt=new Date();
+    dt.setHours(hour, min, 0, 0);
+    bookedAppointments[selectedBarber].push(dt);
+
+    const barberPhones={"السيد":"966548840672","محمد":"966565441337","عبدالله":"966546220113","سمير":"966543077867"};
+    const message=`صالون لمسة إبداعية - حجز موعد
+
+الاسم: ${name}
+رقم الجوال: ${phone}
+التاريخ والوقت: ${selectedTime}
+الحلاق: *${selectedBarber}*
+
+شكراً لاختيارك صالون لمسة إبداعية - فرع الضاحي
+
+📍 موقعنا على الخريطة: https://maps.app.goo.gl/DfD9iBAcELh5crNk7`;
+
+    const barberPhone=barberPhones[selectedBarber];
+    window.open(`https://wa.me/${barberPhone}?text=${encodeURIComponent(message)}`,'_blank');
+
+    alert("تم إرسال الحجز بنجاح!");
+    document.getElementById("name").value="";
+    document.getElementById("phone").value="";
+    selectedTime="";
+    highlightTimeSlots();
+}
+</script>
+</body>
+</html>
